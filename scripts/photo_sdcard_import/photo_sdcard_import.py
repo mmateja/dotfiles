@@ -99,14 +99,28 @@ if __name__ == "__main__":
 
     volume_name, volume_size, disk_identifier = volume_matches[0]
 
-    source_directory = f"/Volumes/{volume_name}/DCIM/100MSDCF/"
-    target_directory = f"$HOME/photo-video/{album_directory(begin_date, end_date, args.album_name)}/raw/"
-
-    execute(f'mkdir -p "{target_directory}"', "Failed to create target directory")
-    execute(
-        f'rsync -avh --info=progress2 {source_directory} "{target_directory}"',
-        "rsync failure",
+    album_path = (
+        f"$HOME/photo-video/{album_directory(begin_date, end_date, args.album_name)}"
     )
+    raw_source = f"/Volumes/{volume_name}/DCIM/100MSDCF/"
+    raw_target = f"{album_path}/raw/"
+    clips_source = f"/Volumes/{volume_name}/private/M4ROOT/CLIP/"
+    clips_target = f"{album_path}/clips/"
+
+    execute(f'mkdir -p "{raw_target}"', "Failed to create raw directory")
+    execute(
+        f'rsync -avh --info=progress2 {raw_source} "{raw_target}"',
+        "rsync failure (raw)",
+    )
+
+    if os.path.isdir(clips_source):
+        execute(f'mkdir -p "{clips_target}"', "Failed to create clips directory")
+        execute(
+            "rsync -avh --info=progress2 "
+            "--include='*.MP4' --include='*.mp4' --exclude='*' "
+            f'{clips_source} "{clips_target}"',
+            "rsync failure (clips)",
+        )
 
     if confirmation_prompt(
         f"Identified SD card as `{disk_identifier}` ('{volume_name}', {volume_size}). Do you want to format it?"
