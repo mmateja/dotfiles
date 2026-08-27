@@ -59,6 +59,15 @@ def main():
     if result.returncode != 0:
         error("rsync failure")
 
+    if args.dry_run:
+        return
+
+    result = subprocess.run(
+        ["find", SOURCE, "-type", "d", "-empty", "-delete"],
+    )
+    if result.returncode != 0:
+        error("failed to remove empty source directories")
+
 
 if __name__ == "__main__":
     main()
